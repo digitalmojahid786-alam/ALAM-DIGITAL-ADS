@@ -1,0 +1,26 @@
+<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ALAM DIGITAL ADS — Subscriber Tracker</title>
+<style>
+:root{color-scheme:dark}*{box-sizing:border-box}body{margin:0;background:#0b1020;color:#edf2ff;font:15px system-ui}
+main{max-width:1120px;margin:auto;padding:28px}.brand{color:#b7f36b;letter-spacing:.12em;font-weight:800}
+h1{margin:8px 0 24px;font-size:30px}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:14px}
+.card{background:#151e33;border:1px solid #283653;border-radius:16px;padding:18px}.num{font-size:30px;font-weight:800;margin-top:8px}
+input,button{padding:11px;border-radius:9px;border:1px solid #344564;background:#0e1729;color:white}
+button{background:#b7f36b;color:#10200b;border:0;font-weight:800;cursor:pointer}
+section{margin-top:22px}.row{display:flex;gap:8px;flex-wrap:wrap}table{width:100%;border-collapse:collapse;margin-top:12px}
+td,th{text-align:left;padding:11px;border-bottom:1px solid #283653;font-size:13px}
+.muted{color:#9eacc8}.pill{padding:4px 8px;border-radius:20px;background:#263753}
+</style></head><body><main>
+<div class="brand">ALAM DIGITAL ADS</div><h1>Telegram Subscriber Tracking</h1>
+<p class="muted">Multi-channel · External landing pages · Join-request attribution</p>
+<section class="row"><input id="key" placeholder="Admin API key" style="min-width:280px"><button onclick="loadAll()">Connect Dashboard</button></section>
+<section class="grid" id="stats"></section>
+<section class="card"><h2>Recent Join Requests</h2><div class="muted">Pending requests are not counted as subscribers. Approval is confirmed from Telegram membership updates.</div><div id="requests"></div></section>
+<section class="card"><h2>Setup</h2><p class="muted">Add channels and landing pages through the secured API. API documentation is available at <code>/docs</code>.</p><p class="muted">For each landing page, copy the generated script from POST /admin/pages and add it to that website.</p></section>
+</main><script>
+async function api(path){let r=await fetch(path,{headers:{'X-Admin-Key':document.getElementById('key').value}});if(!r.ok)throw Error(await r.text());return r.json()}
+async function loadAll(){try{let s=await api('/admin/summary');let labels=[['Clicks',s.clicks],['Pending requests',s.pending_requests],['Approved subscribers',s.approved_subscribers],['Declined',s.declined_requests],['Left members',s.left_members],['Landing pages',s.landing_pages],['Active channels',s.active_channels]];
+document.getElementById('stats').innerHTML=labels.map(x=>`<div class="card"><div class="muted">${x[0]}</div><div class="num">${x[1]}</div></div>`).join('');
+let rs=await api('/admin/requests');document.getElementById('requests').innerHTML='<table><tr><th>User ID</th><th>Channel</th><th>Landing page</th><th>Click ID</th><th>Status</th></tr>'+rs.map(x=>`<tr><td>${x.telegram_user_id}</td><td>${x.channel_title}</td><td>${x.landing_page||'Unattributed'}</td><td>${x.click_id||'—'}</td><td><span class="pill">${x.status}</span></td></tr>`).join('')+'</table>';
+}catch(e){alert('Dashboard error: '+e.message)}}
+</script></body></html>
